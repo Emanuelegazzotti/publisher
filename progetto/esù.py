@@ -104,7 +104,7 @@ GET /publishers/{publisher_id}/books:
 	?title=... - Filtra per titolo
 	?author=... - Filtra per autore
 	?genre=... - Filtra per genere
-'''''
+'''
 
 client = AsyncMongoClient("localhost", 27017)
 db = client['pulishing_db']
