@@ -140,7 +140,71 @@ class PublishersHandler(tornado.web.RequestHandler):
 # PUT: modifico  libro
 # DELETE: cancello libro con id
 class BooksHandler(tornado.web.RequestHandler):
-    pass
+    async def get(self, id=None):
+        if id == None:
+
+            cursor = books.find()
+            libri = await cursor.to_list(None)  # Restituisce una lista di case editrici
+            libri = str(libri)
+            self.write({"publishers": libri})
+        else:
+            filters = {}
+            name = self.get_argument("name", None)
+            autore = self.get_argument("author", None)
+            genere= self.get_argument("genre", None)
+            if name:
+                filters["name"] = name
+            if author:
+                filters["author"] = autore
+
+            publisher = await publishers.find_one({"_id": ObjectId(id)})
+            if publisher:
+                publisher = str(publisher)
+                self.write(publisher)
+            else:
+                self.set_status(404)
+                self.write({"error": "Publisher not found"})
+
+    async def post(self, id=None):
+        if id == None:
+            self.set_status(400)
+            self.write({"error": "need id"})
+            return
+
+        data = tornado.escape.json_decode(self.request.body)
+        result = await publishers.insert_one(data)
+        publisher_id = str(result.inserted_id)
+        self.write({"message": "Publisher created", "id": publisher_id})
+
+    async def put(self, id=None):
+        if id == None:
+            self.set_status(400)
+            self.write({"error": "need id"})
+            return
+
+        data = tornado.escape.json_decode(self.request.body)
+        result = await publishers.update_one(
+            {"_id": ObjectId(id)},
+            {"$set": data}
+        )
+        if result.matched_count:
+            self.write({"message": "Publisher updated"})
+        else:
+            self.set_status(404)
+            self.write({"error": "Publisher not found"})
+
+    async def delete(self, id=None):
+        if id == None:
+            self.set_status(400)
+            self.write({"error": "Publisher ID is required"})
+            return
+
+        result = await publishers.delete_one({"_id": ObjectId(id)})
+        if result.deleted_count:
+            self.write({"message": "Publisher deleted"})
+        else:
+            self.set_status(404)
+            self.write({"error": "Publisher not found"})
 
 
 def make_app():
