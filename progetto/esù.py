@@ -6,7 +6,7 @@ from pymongo import AsyncMongoClient
 client = AsyncMongoClient("localhost", 27017)
 db = client['publishing_db']
 publishers=db['publishers']
-books= db['books']
+books= db['books'] 
 
 class PublishersHandler(tornado.web.RequestHandler):
     async def get(self, id=None):
