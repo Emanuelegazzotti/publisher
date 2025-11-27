@@ -148,7 +148,7 @@ class BooksHandler(tornado.web.RequestHandler):
         self.set_header("Content-Type", "application/json")
         if book_id:
             self.set_status(400)
-            self.write({"error": "POST not allowed on this endpoint"})
+            self.write({"error": "non puoi fare post"})
             return
 
         data = tornado.escape.json_decode(self.request.body)
@@ -189,7 +189,7 @@ class BooksHandler(tornado.web.RequestHandler):
 
         if result.matched_count == 0:
             self.set_status(404)
-            self.write({"error": "Book not found"})
+            self.write({"error": "libro non trovato"})
             return
 
         updated = await books.find_one({"_id": ObjectId(book_id)})
